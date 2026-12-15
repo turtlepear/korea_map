@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>韓國旅遊地圖</title>
+<meta name="description" content="免費、免註冊的韓國自由行地圖：中文地名、附近便利商店／咖啡廳、地鐵與公車、行程規劃、滑雪場雪道、旅費分帳、和旅伴共享購物清單，可離線使用。">
+<link rel="canonical" href="https://turtlepear.github.io/korea_map/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="韓國旅遊地圖">
+<meta property="og:title" content="韓國旅遊地圖｜免費的韓國自由行地圖">
+<meta property="og:description" content="中文地名、附近搜尋、交通、行程、滑雪、記帳分帳、旅伴群組共享，免註冊、可離線。">
+<meta property="og:url" content="https://turtlepear.github.io/korea_map/">
+<meta property="og:image" content="https://turtlepear.github.io/korea_map/docs/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="韓國旅遊地圖｜免費的韓國自由行地圖">
+<meta name="twitter:description" content="中文地名、附近搜尋、交通、行程、滑雪、記帳分帳、旅伴群組共享，免註冊、可離線。">
+<meta name="twitter:image" content="https://turtlepear.github.io/korea_map/docs/og.png">
 <meta name="theme-color" content="#1a73e8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -6991,8 +7006,30 @@ ${x.photos ? `<div class="ph">${x.places.flatMap(p => photoKeys(p)).filter(k => 
 let atTimer = null, atBusy = false, atBackoff = 0, atNext = 0, atStat = 'ok';
 const atFail = new Set();
 const AT_MAX = 3000;
+// 連鎖店的韓文店名常被逐字誤翻（공차→寬容、빽다방→後咖啡館）：先用對照表，只翻分店名
+const KO_BRANDS = [
+  ['스타벅스','星巴克','Starbucks'], ['공차','貢茶','Gong Cha'], ['빽다방',"Paik's Coffee","Paik's Coffee"], ['메가MGC커피','MEGA COFFEE','MEGA COFFEE'], ['메가커피','MEGA COFFEE','MEGA COFFEE'],
+  ['컴포즈커피','Compose Coffee','Compose Coffee'], ['이디야커피','EDIYA COFFEE','EDIYA COFFEE'], ['이디야','EDIYA COFFEE','EDIYA COFFEE'], ['투썸플레이스','A Twosome Place','A Twosome Place'],
+  ['할리스커피','HOLLYS COFFEE','HOLLYS COFFEE'], ['할리스','HOLLYS COFFEE','HOLLYS COFFEE'], ['탐앤탐스','TOM N TOMS','TOM N TOMS'], ['커피빈','Coffee Bean','Coffee Bean'], ['폴바셋','Paul Bassett','Paul Bassett'],
+  ['파스쿠찌','PASCUCCI','PASCUCCI'], ['블루보틀','Blue Bottle','Blue Bottle'], ['더벤티','THE VENTI','THE VENTI'], ['매머드익스프레스','MAMMOTH EXPRESS','MAMMOTH EXPRESS'], ['매머드커피','MAMMOTH COFFEE','MAMMOTH COFFEE'],
+  ['설빙','雪冰','Sulbing'], ['파리바게뜨','巴黎貝甜','Paris Baguette'], ['뚜레쥬르','TOUS les JOURS','TOUS les JOURS'], ['배스킨라빈스','31冰淇淋','Baskin Robbins'], ['던킨도너츠',"Dunkin'","Dunkin'"], ['던킨',"Dunkin'","Dunkin'"],
+  ['맘스터치',"Mom's Touch","Mom's Touch"], ['롯데리아','樂天利','Lotteria'], ['맥도날드','麥當勞',"McDonald's"], ['버거킹','漢堡王','Burger King'], ['서브웨이','Subway','Subway'], ['교촌치킨','橋村炸雞','Kyochon Chicken'],
+  ['이삭토스트','Isaac Toast','Isaac Toast'], ['올리브영','Olive Young','Olive Young'], ['다이소','大創 Daiso','Daiso'], ['이마트24','emart24','emart24'], ['이마트','emart','emart'], ['노브랜드','No Brand','No Brand'],
+  ['세븐일레븐','7-Eleven','7-Eleven'], ['씨유','CU','CU'], ['홈플러스','Homeplus','Homeplus'], ['롯데마트','樂天超市','Lotte Mart'], ['무신사','MUSINSA','MUSINSA'], ['아트박스','ARTBOX','ARTBOX'],
+].sort((a, b) => b[0].length - a[0].length);
+function brandSplit(k){
+  const t = String(k || '').trim();
+  for (const b of KO_BRANDS) if (t.startsWith(b[0])) return { zh:b[1], en:b[2], rest:t.slice(b[0].length).replace(/^[\s·\-]+/, '') };
+  return null;
+}
 // 路名結尾的「로」常被誤翻成「往…去」：去掉「前往」，沒有「路／街」就補上
 function fixTr(k, v, lang){
+  const br = brandSplit(k);
+  if (br) {
+    const name = lang === 'zh' ? br.zh : br.en;
+    if (!br.rest) return name;
+    if (!String(v || '').includes(name)) return null;   // 舊的錯誤翻譯：丟掉，下次重翻
+  }
   v = (v || '').trim().replace(/[。.]$/, '');
   if (lang === 'zh') { v = v.replace(/^(前往|開往|往|到|去)\s*/, ''); if (/[로길]$/.test(k) && !/[路街道巷]$/.test(v)) v += /길$/.test(k) ? '街' : '路'; }
   else { v = v.replace(/^(to|towards?)\s+/i, ''); if (/로$/.test(k) && !/(-?ro|road|street|avenue|gil)$/i.test(v)) v += '-ro'; }
@@ -7001,6 +7038,13 @@ function fixTr(k, v, lang){
 function scheduleAutoTr(m, ms = 700){ clearTimeout(atTimer); atTimer = setTimeout(() => autoTranslateVisible(m), ms); }
 // 一次翻譯多個地名（換行分隔）；回傳 {out} 或 {err:'net'|'count'}
 async function batchTr(arr, tl){
+  const lang = /^zh/.test(tl) ? 'zh' : 'en', pre = arr.map(brandSplit), send = [], at = [];
+  arr.forEach((k, i) => { const b = pre[i]; if (!b) { at[i] = send.length; send.push(k); } else if (/[가-힣]/.test(b.rest)) { at[i] = send.length; send.push(b.rest); } });
+  let got = [];
+  if (send.length) { const r = await batchTrRaw(send, tl); if (!r.out) return r; got = r.out; }
+  return { out: arr.map((k, i) => { const b = pre[i], t = at[i] != null ? got[at[i]] : ''; return b ? (lang === 'zh' ? b.zh : b.en) + (b.rest ? ' ' + (t || b.rest) : '') : t; }) };
+}
+async function batchTrRaw(arr, tl){
   try {
     const r = await fetchT(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=${tl}&dt=t&q=${encodeURIComponent(arr.join('\n'))}`, 12000);
     if (!r.ok) return { err:'net' };
@@ -7087,7 +7131,7 @@ async function autoTranslateVisible(m){
   else { atBackoff = Math.min(300e3, Math.max(15e3, atBackoff * 2)); atNext = Date.now() + atBackoff; atStat = 'wait'; scheduleAutoTr(m, atBackoff + 50); }
 }
 // 啟動時載入之前翻譯過的地名
-Promise.all(['zh', 'en'].map(async l => { const a = await idb.get('labeldict-' + l); if (Array.isArray(a)) a.forEach(([k, v]) => autoDict[l].set(k, fixTr(k, v, l))); }))
+Promise.all(['zh', 'en'].map(async l => { const a = await idb.get('labeldict-' + l); if (Array.isArray(a)) a.forEach(([k, v]) => { const f = fixTr(k, v, l); if (f) autoDict[l].set(k, f); }); }))
   .then(() => layers.forEach(x => { const m = x.l.getMaplibreMap?.(); if (m && m._hooked && (autoDict.zh.size || autoDict.en.size)) applyLabels(m); }))
   .catch(() => {});
 
