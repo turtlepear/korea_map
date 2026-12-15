@@ -1,8 +1,21 @@
 # 🇰🇷 韓國旅遊地圖
 
-🌐 網站：https://turtlepear.github.io/korea_map/
+**中文** | [English](README.en.md)
+
+🌐 **網站：https://turtlepear.github.io/korea_map/**
 
 給台灣旅客在韓國用的旅遊地圖網頁，像 Google Map 一樣方便：中韓英三語搜尋（自動翻譯）、路線導航、地鐵、行程規劃、記帳、滑雪……全部免費，**不需要任何 API key**，可以加入手機主畫面當 App 用，也能離線使用。
+
+<p align="center">
+  <img src="docs/demo.gif" width="240" alt="打「咖啡」就依距離列出附近的咖啡廳">
+  <img src="docs/screen-place.jpg" width="240" alt="景點資訊：中韓英名稱、天氣、最近的地鐵出口">
+  <img src="docs/screen-group.jpg" width="240" alt="和旅伴共享的購物清單">
+</p>
+<p align="center">
+  <img src="docs/screen-map.jpg" width="240" alt="明洞一帶的中韓雙語地圖">
+  <img src="docs/screen-nearby.jpg" width="240" alt="附近的便利商店與走路時間">
+  <img src="docs/screen-ski.jpg" width="240" alt="依難度上色的雪道地圖">
+</p>
 
 ## 功能
 
@@ -96,6 +109,9 @@
 | `scripts/` | 產生 `data/` 的程式（只用 Python 標準函式庫） |
 | `.github/workflows/` | 每週自動更新 `data/` 的 GitHub Actions |
 | `.nojekyll` | 告訴 GitHub Pages 不要處理檔案 |
+| `docs/` | README 用的截圖、操作動圖、社群分享預覽圖（`og.png`） |
+| `robots.txt`、`sitemap.xml` | 讓 Google 等搜尋引擎收錄網站 |
+| `README.en.md` | 英文版說明 |
 
 > 只開 `index.html` 也能用，但**離線地圖、同步連結、手機定位**要放到 https 網站上才會啟用。
 
