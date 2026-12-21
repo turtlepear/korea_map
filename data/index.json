@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-21",
  "regions": {
   "seoul": {
    "stations": 714,
-   "segments": 3144,
+   "segments": 3143,
    "exits": 3024
   },
   "busan": {
@@ -12,8 +12,8 @@
    "exits": 788
   },
   "daegu": {
-   "stations": 65,
-   "segments": 48,
+   "stations": 68,
+   "segments": 41,
    "exits": 401
   },
   "gwangju": {
